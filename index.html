@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>NOHAFLIX — ma liste à trier</title>
+<title>NOVA-FLIX — ma liste à trier</title>
 <style>
 :root{--bg:#0b0b0f;--red:#ff2d55;--txt:#f4f4f6;--mut:#a5a5b0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -85,7 +85,7 @@ dialog .acts{margin-top:16px}
 <meta name="theme-color" content="#0b0b0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NOHAFLIX">
+<meta name="apple-mobile-web-app-title" content="NOVA-FLIX">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -94,7 +94,7 @@ dialog .acts{margin-top:16px}
 <body>
 <div id="nojs">⚠ Ici les boutons ne fonctionnent pas : ce fichier est affiché par un aperçu (e-mail, Fichiers, Drive…). Ouvre-le dans un navigateur.</div>
 <header>
-  <div class="bar"><a class="logo" href="#top">NOHAFLIX</a><div class="right"><input id="q" type="search" placeholder="Rechercher (ex. cheesecake)" aria-label="Rechercher"><button class="tool p" id="add">+ Ajouter</button></div></div>
+  <div class="bar"><a class="logo" href="#top">NOVA-FLIX</a><div class="right"><input id="q" type="search" placeholder="Rechercher (ex. cheesecake)" aria-label="Rechercher"><button class="tool p" id="add">+ Ajouter</button></div></div>
   <nav id="nav"></nav>
 </header>
 <div class="hero" id="top">
@@ -140,10 +140,10 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert('Impossible d’enregistrer dans ce navigateur.'); } };
-let favs = new Set(load('nohaflix', []));
+let favs = new Set(load('novaflix', []));
 // mes changements : liens ajoutés, cartes modifiées, catégories créées
-let state = Object.assign({added: [], edits: {}, cats: []}, load('nohaflix-data', {}));
-const persist = () => store('nohaflix-data', state);
+let state = Object.assign({added: [], edits: {}, cats: []}, load('novaflix-data', {}));
+const persist = () => store('novaflix-data', state);
 
 const cats = () => [...DATA.map(c => ({k: c.k, n: c.n, e: c.e})), ...state.cats];
 function items() {
@@ -318,7 +318,7 @@ function card(it, cat) {
   else a.append(el('span', 'num', it.a));
   const f = el('button', 'fav' + (favs.has(it.u) ? ' on' : ''), '♥');
   f.setAttribute('aria-label', 'Ajouter à ma liste'); f.setAttribute('aria-pressed', favs.has(it.u));
-  f.onclick = () => { favs.has(it.u) ? favs.delete(it.u) : favs.add(it.u); store('nohaflix', [...favs]); render(); };
+  f.onclick = () => { favs.has(it.u) ? favs.delete(it.u) : favs.add(it.u); store('novaflix', [...favs]); render(); };
   const m = el('button', 'mv', '✎');
   m.setAttribute('aria-label', 'Déplacer, renommer ou supprimer'); m.title = 'Déplacer / modifier';
   m.onclick = () => openEdit(it);
@@ -384,7 +384,7 @@ $('save').onclick = () => { $('dedit').close(); edit(editing.u, {t: $('etitle').
 $('del').onclick = () => { if (!confirm('Supprimer « ' + editing.t + ' » ?')) return; $('dedit').close(); edit(editing.u, {del: true}); hero(h); };
 $('exp').onclick = () => {
   const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({state, favs: [...favs]})], {type: 'application/json'}));
-  a.download = 'nohaflix-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.download = 'novaflix-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $('imp').onclick = () => $('file').click();
 $('file').onchange = async () => {
@@ -395,7 +395,7 @@ $('file').onchange = async () => {
     const merge = (old, more, key) => [...new Map([...old, ...more].map(x => [x[key], x])).values()];
     state = {added: merge(state.added, inc.added.filter(x => /^(https?|note):/.test(x.u)), 'u'),
              edits: {...state.edits, ...inc.edits}, cats: merge(state.cats, inc.cats, 'k')};
-    favs = new Set([...favs, ...(j.favs || [])]); persist(); store('nohaflix', [...favs]); render(); hero(0);
+    favs = new Set([...favs, ...(j.favs || [])]); persist(); store('novaflix', [...favs]); render(); hero(0);
   } catch (e) { alert('Sauvegarde illisible.'); }
   $('file').value = '';
 };
