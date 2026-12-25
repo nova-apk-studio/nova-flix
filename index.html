@@ -23,6 +23,7 @@ nav a:hover{background:var(--red)}
 .hero .bg{position:absolute;inset:-40px;background:center/cover;filter:blur(28px) brightness(.45)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),#0b0b0f00 55%)}
 .hero .in{position:relative;z-index:1;display:flex;gap:36px;align-items:flex-end;width:100%}
+.hero .in[hidden]{display:none}
 .hero .txt{flex:1;min-width:0}
 .hero .tag{color:var(--red);font-weight:700;letter-spacing:3px;font-size:12px;text-transform:uppercase}
 .hero h1{font-size:clamp(24px,3.6vw,46px);line-height:1.1;margin:10px 0;overflow-wrap:anywhere}
