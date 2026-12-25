@@ -1,5 +1,5 @@
 // copie locale de l'application : reseau d'abord (pour les mises a jour), copie si hors connexion
-const CACHE = 'novaflix-202612251005';
+const CACHE = 'novaflix-202612251040';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
