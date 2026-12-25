@@ -86,6 +86,9 @@ dialog .acts{margin-top:16px}
 .screen{flex:1;min-height:0;width:min(440px,100%);display:grid;place-items:center}
 .screen iframe{width:100%;height:100%;border:0;background:#000}
 .info2{width:100%;min-height:128px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px}
+.catnav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;font-weight:700}
+.acts2{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0}
+#feed{touch-action:pan-y}
 .info2 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info2 a{display:inline-block;color:#ff6b87;margin:6px 0}
 .info2 small{display:block;color:var(--mut)}
@@ -495,26 +498,66 @@ function show(slide, on) {
     f.referrerPolicy = 'strict-origin-when-cross-origin'; screen.textContent = ''; screen.append(f);
   });
 }
-function play(it, k) {
-  if (!web || !embedOf(it)) return false;
-  const shown = [...document.querySelectorAll('#' + CSS.escape(k) + ' .card')].map(c => c.dataset.u);
-  const all = items(), queue = shown.map(u => all.find(i => i.u === u)).filter(i => i && embedOf(i));
-  if (!queue.some(i => i.u === it.u)) queue.unshift(it);
-  $('feed').textContent = '';
-  queue.forEach(i => {
+let pcat = '';
+function queueOf(k) {
+  const all = items();
+  return [...document.querySelectorAll('#' + CSS.escape(k) + ' .card')].map(c => all.find(i => i.u === c.dataset.u)).filter(i => i && embedOf(i));
+}
+const playCats = () => [...document.querySelectorAll('#rows section')].map(x => x.id).filter(k => queueOf(k).length);
+function fill(k, queue, start) {
+  if (watcher) watcher.disconnect();
+  pcat = k; current = start; $('feed').textContent = '';
+  const h = document.querySelector('#' + CSS.escape(k) + ' h2'), name = h ? h.firstChild.textContent : '';
+  queue.forEach((i, n) => {
     const s = el('div', 'slide'); s.dataset.u = i.u;
-    const info = el('div', 'info2'), open = el('a', '', 'Ouvrir dans l’appli d’origine ↗');
+    const info = el('div', 'info2'), nav = el('div', 'catnav'), acts = el('div', 'acts2');
+    const left = el('button', 'tool', '◀'), right = el('button', 'tool', '▶'), mod = el('button', 'tool', '✎ Modifier');
+    left.setAttribute('aria-label', 'Catégorie précédente'); right.setAttribute('aria-label', 'Catégorie suivante');
+    left.onclick = () => change(-1); right.onclick = () => change(1);
+    mod.onclick = () => openEdit(items().find(x => x.u === i.u));
+    nav.append(left, el('span', '', name + ' · ' + (n + 1) + '/' + queue.length), right);
+    const open = el('a', '', 'Ouvrir dans l’appli ↗');
     open.href = i.u; open.target = '_blank'; open.rel = 'noopener noreferrer';
-    info.append(el('b', '', i.t), open, el('small', '', 'Glisse ici pour passer à la suivante'));
+    acts.append(mod, open);
+    info.append(nav, el('b', '', i.t), acts, el('small', '', 'Glisse ici : ↕ vidéo · ↔ catégorie'));
     s.append(el('div', 'screen'), info); $('feed').append(s);
   });
+  watcher = new IntersectionObserver(list => list.forEach(e => show(e.target, e.intersectionRatio > .6)), {root: $('feed'), threshold: [0, .6]});
+  slides()[start].scrollIntoView({behavior: 'instant'});
+  slides().forEach(x => watcher.observe(x));
+}
+function play(it, k) {
+  if (!web || !embedOf(it)) return false;
+  const queue = queueOf(k);
+  if (!queue.some(i => i.u === it.u)) queue.unshift(it);
   $('player').showModal();
   history.pushState({player: true}, '');
-  watcher = new IntersectionObserver(list => list.forEach(e => show(e.target, e.intersectionRatio > .6)), {root: $('feed'), threshold: [0, .6]});
-  slides()[queue.findIndex(i => i.u === it.u)].scrollIntoView({behavior: 'instant'});
-  slides().forEach(s => watcher.observe(s));
+  fill(k, queue, queue.findIndex(i => i.u === it.u));
   return true;
 }
+function change(d) {
+  const list = playCats();
+  if (!list.length) return $('player').close();
+  const at = list.indexOf(pcat), k = list[at < 0 ? 0 : (at + d + list.length) % list.length];
+  fill(k, queueOf(k), 0);
+}
+// glisser à gauche / droite : catégorie suivante / précédente
+let touch = null;
+$('feed').addEventListener('touchstart', e => touch = {x: e.touches[0].clientX, y: e.touches[0].clientY}, {passive: true});
+$('feed').addEventListener('touchend', e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y; touch = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) change(dx < 0 ? 1 : -1);
+});
+// après une modification : titre mis à jour, ou liste reconstruite si la carte a quitté la catégorie
+$('dedit').addEventListener('close', () => {
+  if (!$('player').open) return;
+  const queue = queueOf(pcat), slide = slides()[current];
+  const same = queue.length === slides().length && queue.every((i, n) => i.u === slides()[n].dataset.u);
+  if (same) slide.querySelector('b').textContent = queue[current].t;
+  else if (queue.length) fill(pcat, queue, Math.min(current, queue.length - 1));
+  else change(1);
+});
 const step = d => slides()[Math.max(0, Math.min(slides().length - 1, current + d))].scrollIntoView({behavior: 'smooth'});
 $('up').onclick = () => step(-1);
 $('down').onclick = () => step(1);
