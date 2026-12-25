@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>NOHAFLIX — ma liste à trier</title>
+<style>
+:root{--bg:#0b0b0f;--red:#ff2d55;--txt:#f4f4f6;--mut:#a5a5b0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{background:var(--bg);color:var(--txt);font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+header{position:fixed;inset:0 0 auto 0;z-index:30;padding:12px 4vw 8px;transition:background .2s}
+header.solid{background:var(--bg);box-shadow:0 8px 24px #000a}
+.bar{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.logo{font-weight:900;font-size:28px;letter-spacing:2px;background:linear-gradient(90deg,#ff2d55,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+#q{background:#1c1c24;border:1px solid #33333f;border-radius:99px;padding:7px 16px;width:min(300px,50vw)}
+nav{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+nav a{white-space:nowrap;color:var(--txt);text-decoration:none;background:#1c1c24cc;border-radius:99px;padding:5px 13px;font-size:13px}
+nav a:hover{background:var(--red)}
+.hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:flex-end;padding:140px 4vw 48px;overflow:hidden}
+.hero .bg{position:absolute;inset:-40px;background:center/cover;filter:blur(28px) brightness(.45)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),#0b0b0f00 55%)}
+.hero .in{position:relative;z-index:1;display:flex;gap:36px;align-items:flex-end;width:100%}
+.hero .txt{flex:1;min-width:0}
+.hero .tag{color:var(--red);font-weight:700;letter-spacing:3px;font-size:12px;text-transform:uppercase}
+.hero h1{font-size:clamp(24px,3.6vw,46px);line-height:1.1;margin:10px 0;overflow-wrap:anywhere}
+.hero p{color:var(--mut);margin-bottom:20px}
+.hero .poster{width:220px;aspect-ratio:9/16;border-radius:14px;background:center/cover #1c1c24;box-shadow:0 20px 60px #000c;flex:none;display:grid;place-items:center;font-size:70px}
+.btn{display:inline-block;border:0;border-radius:8px;padding:11px 22px;font-weight:700;cursor:pointer;text-decoration:none;margin:0 8px 8px 0;background:#ffffff2b;color:#fff}
+.btn.p{background:#fff;color:#000}
+.btn:hover{filter:brightness(.85)}
+section{padding:18px 0 6px}
+h2{padding:0 4vw;font-size:21px}
+h2 small{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
+.rowbox{position:relative}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x proximity;padding:18px 4vw 22px;scroll-padding:0 4vw;scrollbar-width:thin;scrollbar-color:#44444f transparent}
+.card{position:relative;flex:0 0 190px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;scroll-snap-align:start;transition:transform .2s,box-shadow .2s;background:#1c1c24}
+.card:hover,.card:focus-within{transform:scale(1.07);z-index:2;box-shadow:0 14px 40px #000d,0 0 0 2px #fff}
+.card>a{position:absolute;inset:0;color:#fff;text-decoration:none}
+.card img{width:100%;height:100%;object-fit:cover}
+.card .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:62px;background:linear-gradient(160deg,#4b1d6b,#c2185b 55%,#ff8a3d);padding-bottom:60px}
+.card .cap{position:absolute;inset:auto 0 0 0;padding:44px 10px 10px;background:linear-gradient(#0000,#000e 55%)}
+.card b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.3}
+.card span{display:block;color:#c9c9d2;font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav{position:absolute;top:7px;right:7px;width:32px;height:32px;border-radius:50%;border:0;background:#000a;cursor:pointer;font-size:17px;z-index:3}
+.fav.on{background:var(--red)}
+.arr{position:absolute;top:18px;bottom:22px;width:4vw;min-width:40px;border:0;background:#000b;font-size:34px;cursor:pointer;z-index:4;opacity:.55;transition:opacity .2s}
+.rowbox:hover .arr{opacity:1}
+.arr:hover{background:#000e}
+.arr.l{left:0;border-radius:0 8px 8px 0}
+.arr.r{right:0;border-radius:8px 0 0 8px}
+.arr[disabled]{display:none}
+footer{color:var(--mut);text-align:center;padding:30px 4vw 40px;font-size:13px}
+#none{padding:40px 4vw;color:var(--mut)}
+@media(max-width:700px){.hero .poster{display:none}.card{flex-basis:145px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.tool{background:#1c1c24;border:1px solid #33333f;border-radius:99px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.tool.p{background:var(--red);border-color:var(--red);font-weight:700}
+.right{display:flex;gap:10px;align-items:center}
+.mv{position:absolute;top:7px;left:7px;width:32px;height:32px;border-radius:50%;border:0;background:#000a;cursor:pointer;font-size:17px;z-index:3}
+.drop{outline:2px dashed var(--red);outline-offset:-4px;border-radius:12px}
+dialog{margin:auto;background:#17171f;color:var(--txt);border:1px solid #33333f;border-radius:14px;padding:22px;width:min(560px,92vw)}
+dialog::backdrop{background:#000b}
+dialog h3{margin-bottom:6px}
+dialog label{display:block;margin:12px 0 4px;color:var(--mut);font-size:13px}
+dialog textarea,dialog select,dialog input{width:100%;background:#0b0b0f;color:var(--txt);border:1px solid #33333f;border-radius:8px;padding:9px;font:inherit}
+dialog .acts{margin-top:16px}
+#msg{margin-top:10px;white-space:pre-line;font-size:13px}
+@media(max-width:700px){.logo{font-size:20px}#q{width:34vw}}
+.card.info{flex-basis:min(340px,82vw);aspect-ratio:auto;height:338px;background:linear-gradient(160deg,#2a1538,#1c1c24)}
+.card.info:hover,.card.info:focus-within{transform:none}
+.card.info>div{position:absolute;inset:0;cursor:auto}
+.card.info .body{position:absolute;inset:48px 0 30px;overflow-y:auto;padding:0 16px;scrollbar-width:thin}
+.card.info b{display:block;font-size:15px;margin-bottom:8px;overflow:visible}
+.card.info p{font-size:13px;white-space:pre-line;color:#dedee6}
+.card.info .num{position:absolute;left:16px;bottom:8px;color:var(--mut)}
+#nojs{position:fixed;inset:auto 0 0 0;z-index:60;background:#ff2d55;color:#fff;padding:14px 4vw;font-weight:700;text-align:center}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;width:min(520px,92vw);background:#fff;color:#111;border-radius:12px;padding:12px 16px;white-space:pre-line;font-size:13px;box-shadow:0 12px 40px #000c}
+.card.new{box-shadow:0 0 0 3px var(--red)}
+</style>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NOHAFLIX">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>header{padding-top:calc(12px + env(safe-area-inset-top))}</style>
+</head>
+<body>
+<div id="nojs">⚠ Ici les boutons ne fonctionnent pas : ce fichier est affiché par un aperçu (e-mail, Fichiers, Drive…). Ouvre-le dans un navigateur.</div>
+<header>
+  <div class="bar"><a class="logo" href="#top">NOHAFLIX</a><div class="right"><input id="q" type="search" placeholder="Rechercher (ex. cheesecake)" aria-label="Rechercher"><button class="tool p" id="add">+ Ajouter</button></div></div>
+  <nav id="nav"></nav>
+</header>
+<div class="hero" id="top">
+  <div class="bg" id="hbg"></div>
+  <div class="in">
+    <div class="txt">
+      <div class="tag" id="htag"></div>
+      <h1 id="htitle"></h1>
+      <p id="hauth"></p>
+      <a class="btn p" id="hplay" target="_blank" rel="noopener noreferrer">▶ Regarder</a>
+      <button class="btn" id="hprev">‹ Précédent</button>
+      <button class="btn" id="hnext">Suivant ›</button>
+      <button class="btn" id="hrand">🎲 Surprends-moi</button>
+    </div>
+    <div class="poster" id="hposter"></div>
+  </div>
+</div>
+<main id="rows"></main>
+<p id="none" hidden>Aucun résultat.</p>
+<dialog id="dadd">
+  <h3>Ajouter des liens</h3>
+  <label for="links">Colle un ou plusieurs liens (tu peux garder une note devant, ex. « Cheesecake : https://… »)</label>
+  <textarea id="links" rows="6"></textarea>
+  <label for="addcat">Catégorie</label>
+  <select id="addcat"></select>
+  <div id="msg" role="status"></div>
+  <div class="acts"><button class="btn p" id="go">Ajouter et trier</button><button class="btn" id="close1">Fermer</button></div>
+</dialog>
+<dialog id="dedit">
+  <h3>Modifier la carte</h3>
+  <label for="etitle">Titre</label><input id="etitle">
+  <label for="ecat">Catégorie</label><select id="ecat"></select>
+  <div class="acts"><button class="btn p" id="save">Enregistrer</button><button class="btn" id="del">Supprimer</button><button class="btn" id="close2">Annuler</button></div>
+</dialog>
+<footer><div id="foot"></div>
+  <p style="margin-top:14px"><button class="tool" id="exp">⬇ Sauvegarder mes changements</button> <button class="tool" id="imp">⬆ Restaurer une sauvegarde</button><input type="file" id="file" accept=".json" hidden></p>
+</footer>
+<div id="toast" role="status" hidden></div>
+<script>
+const DATA = [{"k":"skin","n":"Skin care \u0026 K-beauty","e":"✨","items":[]},{"k":"hair","n":"Beauté cheveux","e":"💇","items":[]},{"k":"makeup","n":"Make up \u0026 parfums","e":"💄","items":[]},{"k":"hygiene","n":"Hygiène \u0026 corps","e":"🧼","items":[]},{"k":"sucre","n":"Recettes sucrées \u0026 goûters","e":"🍰","items":[]},{"k":"sale","n":"Recettes salées \u0026 cuisine","e":"🍜","items":[]},{"k":"sport","n":"Sport \u0026 mobilité","e":"💪","items":[]},{"k":"sante","n":"Santé \u0026 bien-être","e":"🌿","items":[]},{"k":"maison","n":"Maison, plantes \u0026 déco","e":"🪴","items":[]},{"k":"voyage","n":"Voyages \u0026 sorties","e":"✈","items":[]},{"k":"tech","n":"Tech, IA \u0026 vie privée","e":"🔐","items":[]},{"k":"crea","n":"DIY \u0026 créativité","e":"🎨","items":[]},{"k":"culture","n":"Culture, actu \u0026 lecture","e":"🌍","items":[]},{"k":"fun","n":"Musique \u0026 fun","e":"🎧","items":[]},{"k":"entretien","n":"Job interview tips","e":"💼","items":[]},{"k":"savoir","n":"Did you know ?","e":"💡","items":[]},{"k":"invest","n":"Investissement \u0026 side hustle","e":"💰","items":[]},{"k":"rangement","n":"Rangement \u0026 réorganisation","e":"🧺","items":[]},{"k":"bijoux","n":"Bijoux","e":"💍","items":[]},{"k":"adresses","n":"Bonnes adresses","e":"📍","items":[]},{"k":"series","n":"Séries \u0026 films","e":"🎬","items":[]},{"k":"utile","n":"Démarches \u0026 liens utiles","e":"🗂","items":[]},{"k":"autres","n":"À trier","e":"🎁","items":[]}];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert('Impossible d’enregistrer dans ce navigateur.'); } };
+let favs = new Set(load('nohaflix', []));
+// mes changements : liens ajoutés, cartes modifiées, catégories créées
+let state = Object.assign({added: [], edits: {}, cats: []}, load('nohaflix-data', {}));
+const persist = () => store('nohaflix-data', state);
+
+const cats = () => [...DATA.map(c => ({k: c.k, n: c.n, e: c.e})), ...state.cats];
+function items() {
+  const known = new Set(cats().map(c => c.k)), seen = new Set();
+  return [...DATA.flatMap(c => c.items.map(it => ({...it, k: c.k}))), ...state.added]
+    .filter(it => !seen.has(it.u) && seen.add(it.u))
+    .map(it => ({...it, ...state.edits[it.u]}))
+    .filter(it => !it.del)
+    .map(it => known.has(it.k) ? it : {...it, k: 'autres'});
+}
+const edit = (u, change) => { state.edits[u] = {...state.edits[u], ...change}; persist(); render(); };
+
+/* ---------- tri automatique ---------- */
+// mots entiers (un * final = début de mot) ; en cas d'égalité la première catégorie gagne
+const RULES = {
+  entretien: 'entretien* interview* embauche recrut* career* cv resume hiring',
+  invest: 'invest* immobilier locatif airbnb business side-hustle entrepreneur revenu*',
+  rangement: 'rangement* ranger reorg* organis* organiz* declutter* storage closet dressing tiroir*',
+  bijoux: 'bijou* jewel* bague* ring rings diamant* diamond* gem gemstone*',
+  adresses: 'adresse* brunch manucure manicure nails psychologue',
+  series: 'serie series kdrama k-drama movie* film films netflix',
+  utile: 'naturalisation prefecture caf impots caution demarche* administration* planity anil',
+  hair: 'hair* cheveu* curly wavy frizz* shampo* steampod coiffure* scalp boucle* lissage',
+  makeup: 'makeup make-up maquillage foundation concealer lipstick mascara covering blush eyeliner tilbury parfum* perfume* fragrance*',
+  skin: 'skin* acne serum* moisturi* spf retinol comedone* undereye k-beauty kbeauty derm* toner cleanser sunscreen visage rides collagen* masque-led led-elite beauty-device* creme-visage',
+  hygiene: 'armpit* aisselle* deodorant* tartar tartre dents dentaire teeth hygiene bodycare epilation haleine',
+  sport: 'workout* gym fitness exercice* exercise* mobility mobilite posture stretch* etirement* yoga pilates muscu* abdos squat* movement* neck-hump cardio',
+  sante: 'sante health supplement* complement* period* sommeil sleep stress anxiete vitamine* hormone*',
+  sucre: 'gateau* cake* cheesecake* brownie* dessert* gouter* chocolat* chocolate nutella snack* glace* icecream ice-cream cookie* tiramisu pudding bars barre* sucre* sweet poptart* crepe* snickers',
+  sale: 'recette* recipe* cooking cuisine poulet chicken riz rice sushi* bread pain olive* wrap steak soupe salade salad pasta pates oats tandoori batch-cooking meal-prep',
+  maison: 'maison-deco lessive-maison deco decor apartment appartement plant* jardin* terrarium lessive menage nettoyage cleaning gnats bug-spray insecte* home homes meuble* rangement',
+  voyage: 'travel* voyage* trip visiter paris london londres costa-rica japon japan italie maroc montenegro plage beach hotel restaurant* itineraire souvenir*',
+  tech: 'ia ai claude chatgpt hack* cyber* tech* app apps applis application* internet numerique logiciel* password* privacy iphone android coding',
+  crea: 'diy craft* polymerclay clay paint* peinture dessin* drawing crochet couture sculpt* construire tuto-crea',
+  culture: 'history histoire war guerre book* livre* actu* news science astronomie univers espace space economie documentaire islam geopolitique',
+  fun: 'funny music musique dj song chanson performance orchestra band dance danse humour comedy lol'
+};
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const RX = Object.entries(RULES).map(([k, words]) => [k, words.split(' ').map(w => {
+  const stem = w.endsWith('*'); if (stem) w = w.slice(0, -1);
+  return new RegExp('(^|[^a-z0-9])' + w.split('-').map(esc).join('[ -]?') + (stem ? '' : '(?![a-z0-9])'));
+})]);
+function classify(text, note = '') {
+  const t = norm(text), n = norm(note);
+  let best = 'autres', top = 0;
+  for (const [k, list] of RX) {
+    // ta note compte triple
+    let score = list.reduce((s, r) => s + (r.test(t) ? 1 : 0) + (r.test(n) ? 3 : 0), 0);
+    // « recette » seul : une recette sucrée doit rester sucrée
+    if (k === 'sale' && score && RX.find(x => x[0] === 'sucre')[1].some(r => r.test(t + ' ' + n))) score = 0;
+    if (score > top) { top = score; best = k; }
+  }
+  return best;
+}
+
+/* ---------- ajout de liens ---------- */
+const ytId = u => (u.match(/(?:youtube\.com\/(?:shorts\/|embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/) || [])[1];
+function canon(u) {
+  const y = ytId(u); if (y) return 'yt:' + y;
+  try {
+    const x = new URL(u);
+    [...x.searchParams.keys()].forEach(p => { if (/^(utm_|si$|is$|stkn$|igsh|fbclid)/.test(p)) x.searchParams.delete(p); });
+    return (x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/$/, '') + x.search);
+  } catch (e) { return u; }
+}
+async function describe(u) {
+  const y = ytId(u), host = new URL(u).hostname.replace(/^www\./, '');
+  const out = {u, t: '', a: host, p: host, i: ''};
+  let api = '';
+  if (y) {
+    out.u = 'https://www.youtube.com/' + (u.includes('/shorts/') ? 'shorts/' + y : 'watch?v=' + y);
+    out.p = out.a = 'YouTube'; out.i = 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg';
+    api = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + y);
+  } else if (host.endsWith('tiktok.com')) {
+    out.p = out.a = 'TikTok'; api = 'https://www.tiktok.com/oembed?url=' + encodeURIComponent(u);
+  } else if (host.endsWith('instagram.com')) out.p = out.a = 'Instagram';
+  if (api) try {
+    const r = await fetch(api, {signal: AbortSignal.timeout(8000)});
+    if (r.ok) { const j = await r.json(); out.t = j.title || ''; out.a = j.author_name || out.a; if (j.thumbnail_url && !y) out.i = j.thumbnail_url; }
+  } catch (e) {}
+  return out;
+}
+function parse(text) {
+  const joined = text.replace(/(\?)\s*\n\s*(?=(is|si)=)/g, '$1').replace(/(\/reel\/)\s*\n\s*/g, '$1');
+  return joined.split('\n').flatMap(raw => {
+    const line = raw.replace(/(^|\s)(www\.[^\s<>"]+|(?:[\w-]+\.)+[a-z]{2,}\/[^\s<>"]*)/gi, '$1https://$2');
+    const urls = line.match(/https?:\/\/[^\s<>"]+/g) || [];
+    const note = urls.reduce((s, u) => s.replace(u, ''), line).replace(/[\s:–—-]+$/, '').trim();
+    return urls.map(u => ({u: u.replace(/[),.;]+$/, ''), note}));
+  });
+}
+async function addLinks() {
+  const found = parse($('links').value), msg = $('msg');
+  if (!found.length) { msg.textContent = 'Aucun lien trouvé. Colle une adresse complète, par exemple https://www.youtube.com/…'; return; }
+  $('go').disabled = true;
+  const have = new Set(items().map(i => canon(i.u)));
+  const report = [];
+  let dup = 0, n = 0, last = null;
+  for (const f of found) {
+    msg.textContent = 'Tri en cours… ' + (++n) + '/' + found.length;
+    const key = canon(f.u);
+    if (have.has(key)) {
+      dup++;
+      const old = items().find(i => canon(i.u) === key);
+      if (old) report.push('Déjà présent dans « ' + cats().find(c => c.k === old.k).n + ' » : ' + old.t.slice(0, 60));
+      continue;
+    }
+    have.add(key);
+    let d;
+    try { d = await describe(f.u); } catch (e) { report.push('Lien illisible : ' + f.u); continue; }
+    const chosen = $('addcat').value;
+    d.k = chosen || classify(d.t + ' ' + decodeURI_(d.u), f.note);
+    d.t = d.t || f.note || 'Lien sans titre (' + d.p + ')';
+    delete state.edits[d.u];
+    state.added = state.added.filter(x => x.u !== d.u).concat(d);
+    persist();
+    last = d;
+    report.push(cats().find(c => c.k === d.k).n + ' ← ' + d.t.slice(0, 60));
+  }
+  render();
+  $('go').disabled = false; $('links').value = '';
+  msg.textContent = report.join('\n') + (dup ? '\n' + dup + ' doublon(s) ignoré(s).' : '');
+  if (last) {
+    $('dadd').close();
+    $('q').value = ''; render();
+    const node = [...document.querySelectorAll('#' + CSS.escape(last.k) + ' .card')].find(c => c.dataset.u === last.u);
+    if (node) { node.scrollIntoView({block: 'center', inline: 'center'}); node.classList.add('new'); }
+    toast('✓ ' + msg.textContent);
+  }
+}
+let toastTimer;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 6000);
+}
+const decodeURI_ = u => { try { return decodeURI(u.split('?')[0]); } catch (e) { return u; } };
+
+/* ---------- tri à la main ---------- */
+function fillCats(sel, value, auto) {
+  sel.textContent = '';
+  if (auto) sel.add(new Option('✨ Automatique', ''));
+  cats().forEach(c => sel.add(new Option(c.e + ' ' + c.n, c.k)));
+  sel.add(new Option('➕ Nouvelle catégorie…', '+'));
+  sel.value = value;
+  sel.onchange = () => {
+    if (sel.value !== '+') return;
+    const name = (prompt('Nom de la nouvelle catégorie :') || '').trim();
+    if (!name) { sel.value = value; return; }
+    const c = {k: 'c' + Date.now(), n: name, e: '📁'};
+    state.cats.push(c); persist(); fillCats(sel, c.k, auto);
+  };
+}
+let editing = null;
+function openEdit(it) { editing = it; $('etitle').value = it.t; fillCats($('ecat'), it.k); $('dedit').showModal(); }
+function droppable(node, k) {
+  node.ondragover = e => { e.preventDefault(); node.classList.add('drop'); };
+  node.ondragleave = () => node.classList.remove('drop');
+  node.ondrop = e => { e.preventDefault(); node.classList.remove('drop'); const u = e.dataTransfer.getData('text/plain'); if (items().some(i => i.u === u)) edit(u, {k}); };
+}
+
+/* ---------- affichage ---------- */
+function card(it, cat) {
+  const d = el('div', 'card' + (it.x ? ' info' : '')), a = el(it.x ? 'div' : 'a');
+  if (!it.x) { a.href = it.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  a.title = it.t;
+  d.draggable = true; d.dataset.u = it.u; d.ondragstart = e => e.dataTransfer.setData('text/plain', it.u);
+  const ph = () => el('div', 'ph', cat.e);
+  if (it.x) { const body = el('div', 'body'); body.tabIndex = 0; body.append(el('b', '', it.t), el('p', '', it.x)); a.append(body); }
+  else if (it.i) { const im = el('img'); im.src = it.i; im.alt = ''; im.loading = 'lazy'; im.onerror = () => im.replaceWith(ph()); a.append(im); }
+  else a.append(ph());
+  if (!it.x) { const cap = el('div', 'cap'); cap.append(el('b', '', it.t), el('span', '', it.a)); a.append(cap); }
+  else a.append(el('span', 'num', it.a));
+  const f = el('button', 'fav' + (favs.has(it.u) ? ' on' : ''), '♥');
+  f.setAttribute('aria-label', 'Ajouter à ma liste'); f.setAttribute('aria-pressed', favs.has(it.u));
+  f.onclick = () => { favs.has(it.u) ? favs.delete(it.u) : favs.add(it.u); store('nohaflix', [...favs]); render(); };
+  const m = el('button', 'mv', '✎');
+  m.setAttribute('aria-label', 'Déplacer, renommer ou supprimer'); m.title = 'Déplacer / modifier';
+  m.onclick = () => openEdit(it);
+  d.append(a, f, m);
+  return d;
+}
+
+let picks = [], h = 0;
+function render() {
+  const q = norm($('q').value.trim()), all = items(), keep = {};
+  document.querySelectorAll('section').forEach(s => keep[s.id] = s.querySelector('.row').scrollLeft);
+  $('rows').textContent = ''; $('nav').textContent = '';
+  const list = cats(), mine = {k: 'maliste', n: 'Ma liste', e: '♥'};
+  const todo = list.filter(c => c.k === 'autres');
+  [mine, ...todo, ...list.filter(c => c.k !== 'autres')].forEach(c => {
+    const found = all.filter(i => (c === mine ? favs.has(i.u) : i.k === c.k) && (!q || norm(i.t + ' ' + i.a + ' ' + (i.x || '') + ' ' + c.n).includes(q)));
+    if (!found.length && (q || c === mine)) return;
+    if (!found.length && !state.cats.some(x => x.k === c.k) && c.k !== 'autres') return;
+    const link = el('a', '', c.e + ' ' + c.n); link.href = '#' + c.k; $('nav').append(link);
+    const sec = el('section'); sec.id = c.k;
+    if (c !== mine) { droppable(sec, c.k); droppable(link, c.k); }
+    const title = el('h2', '', c.e + ' ' + c.n); title.append(el('small', '', found.length + (found.length > 1 ? ' titres' : ' titre')));
+    const box = el('div', 'rowbox'), row = el('div', 'row');
+    const prev = el('button', 'arr l', '‹'), next = el('button', 'arr r', '›');
+    prev.setAttribute('aria-label', 'Précédent'); next.setAttribute('aria-label', 'Suivant');
+    prev.onclick = () => row.scrollBy({left: -row.clientWidth * .85});
+    next.onclick = () => row.scrollBy({left: row.clientWidth * .85});
+    const sync = () => { prev.disabled = row.scrollLeft < 5; next.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 5; };
+    row.addEventListener('scroll', sync);
+    found.forEach(i => row.append(card(i, list.find(x => x.k === i.k))));
+    box.append(row, prev, next); sec.append(title, box); $('rows').append(sec);
+    row.style.scrollBehavior = 'auto'; row.scrollLeft = keep[c.k] || 0; row.style.scrollBehavior = '';
+    sync();
+  });
+  $('none').hidden = !!$('rows').children.length;
+  $('foot').textContent = all.length + ' cartes · ✎ ou glisser-déposer pour trier · ♥ pour « Ma liste » · changements enregistrés dans ce navigateur';
+  const urls = new Set(all.map(i => i.u));
+  picks = picks.filter(i => urls.has(i.u));
+  const inPicks = new Set(picks.map(i => i.u));
+  picks.push(...all.filter(i => i.i && !inPicks.has(i.u)).sort(() => Math.random() - .5));
+}
+
+function hero(n) {
+  $('top').querySelector('.in').hidden = !picks.length;
+  if (!picks.length) return;
+  h = (n + picks.length) % picks.length;
+  const it = picks[h], now = items().find(i => i.u === it.u) || it;
+  $('htag').textContent = 'À la une · ' + cats().find(c => c.k === now.k).n;
+  $('htitle').textContent = now.t;
+  $('hauth').textContent = now.a + ' · ' + now.p;
+  $('hplay').href = now.u;
+  $('hbg').style.backgroundImage = $('hposter').style.backgroundImage = 'url("' + now.i + '")';
+}
+$('hprev').onclick = () => hero(h - 1);
+$('hnext').onclick = () => hero(h + 1);
+$('hrand').onclick = () => hero(h + 1 + Math.floor(Math.random() * (picks.length - 1)));
+$('q').oninput = () => { render(); if ($('q').value) $('rows').scrollIntoView(); };
+$('add').onclick = () => { $('msg').textContent = ''; fillCats($('addcat'), '', true); $('dadd').showModal(); };
+$('go').onclick = addLinks;
+$('close1').onclick = () => $('dadd').close();
+$('close2').onclick = () => $('dedit').close();
+$('save').onclick = () => { $('dedit').close(); edit(editing.u, {t: $('etitle').value.trim() || editing.t, k: $('ecat').value}); hero(h); };
+$('del').onclick = () => { if (!confirm('Supprimer « ' + editing.t + ' » ?')) return; $('dedit').close(); edit(editing.u, {del: true}); hero(h); };
+$('exp').onclick = () => {
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({state, favs: [...favs]})], {type: 'application/json'}));
+  a.download = 'nohaflix-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  try {
+    const j = JSON.parse(await $('file').files[0].text());
+    if (!Array.isArray(j.state.added) || !confirm('Ajouter les cartes de cette sauvegarde à celles déjà présentes ?')) return;
+    const inc = Object.assign({added: [], edits: {}, cats: []}, j.state);
+    const merge = (old, more, key) => [...new Map([...old, ...more].map(x => [x[key], x])).values()];
+    state = {added: merge(state.added, inc.added.filter(x => /^(https?|note):/.test(x.u)), 'u'),
+             edits: {...state.edits, ...inc.edits}, cats: merge(state.cats, inc.cats, 'k')};
+    favs = new Set([...favs, ...(j.favs || [])]); persist(); store('nohaflix', [...favs]); render(); hero(0);
+  } catch (e) { alert('Sauvegarde illisible.'); }
+  $('file').value = '';
+};
+addEventListener('resize', () => document.querySelectorAll('.row').forEach(r => r.dispatchEvent(new Event('scroll'))));
+const solid = () => document.querySelector('header').classList.toggle('solid', scrollY > 30);
+addEventListener('scroll', solid);
+render(); hero(0); solid();
+$('nojs').remove();
+
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
