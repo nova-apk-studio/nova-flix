@@ -156,7 +156,7 @@ dialog{max-height:92vh;max-height:92dvh;overflow-y:auto}
       <a class="btn p" id="hplay" target="_blank" rel="noopener noreferrer">▶ Regarder</a>
       <button class="btn" id="hprev">‹ Précédent</button>
       <button class="btn" id="hnext">Suivant ›</button>
-      <button class="btn" id="hrand">🎲 Surprends-moi</button>
+      <button class="btn" id="hrand">🔀 Shuffle</button>
     </div>
     <div class="poster" id="hposter"></div>
   </div>
@@ -697,6 +697,9 @@ $('grip').addEventListener('touchstart', e => pull = e.touches[0].clientY, {pass
 $('grip').addEventListener('touchend', e => { if (pull !== null && e.changedTouches[0].clientY - pull > 40) $('player').close(); pull = null; });
 $('player').onclose = () => { watcher.disconnect(); $('feed').textContent = ''; if (history.state && history.state.player) history.back(); };
 addEventListener('popstate', () => { if ($('player').open) $('player').close(); });
+// Shuffle : lance les vidéos au hasard
+const surprise = $('hrand').onclick;
+$('hrand').onclick = () => web && playable().length ? playRandom() : surprise();
 $('hplay').onclick = e => { const it = items().find(i => i.u === $('hplay').getAttribute('href')); if (it && play(it, it.k)) e.preventDefault(); };
 
 /* ---------- enregistrements venant des autres applications ---------- */
