@@ -425,6 +425,11 @@ function render() {
     row.style.scrollBehavior = 'auto'; row.scrollLeft = keep[c.k] || 0; row.style.scrollBehavior = '';
     sync();
   });
+  if (location.protocol.startsWith('http') && all.some(i => embedOf(i))) {
+    const dice = el('a', '', '🎲 Aléatoire'); dice.href = '#';
+    dice.onclick = e => { e.preventDefault(); playRandom(); };
+    $('nav').prepend(dice);
+  }
   $('none').hidden = !!$('rows').children.length;
   $('foot').textContent = all.length + ' cartes · ✎ ou glisser-déposer pour trier · ♥ pour « Ma liste » · changements enregistrés dans ce navigateur';
   const urls = new Set(all.map(i => i.u));
@@ -556,15 +561,34 @@ function show(slide, on) {
   });
 }
 let pcat = '';
+// catégorie « Aléatoire » : toutes les vidéos mélangées
+const ALEA = 'alea';
+let alea = [];
+const playable = () => items().filter(i => embedOf(i));
+function mix() {
+  alea = playable().map(i => i.u);
+  for (let n = alea.length - 1; n > 0; n--) { const m = Math.floor(Math.random() * (n + 1)); [alea[n], alea[m]] = [alea[m], alea[n]]; }
+}
+const nameOf = k => k === ALEA ? '🎲 Aléatoire' : document.querySelector('#' + CSS.escape(k) + ' h2')?.firstChild.textContent || '';
+function enter(k) { if (k === ALEA) mix(); fill(k, queueOf(k), 0); }
+function playRandom() {
+  mix();
+  if (!alea.length) return;
+  $('player').showModal();
+  history.pushState({player: true}, '');
+  fill(ALEA, queueOf(ALEA), 0);
+  showHint();
+}
 function queueOf(k) {
   const all = items();
+  if (k === ALEA) return alea.map(x => all.find(i => i.u === x)).filter(i => i && embedOf(i));
   return [...document.querySelectorAll('#' + CSS.escape(k) + ' .card')].map(c => all.find(i => i.u === c.dataset.u)).filter(i => i && embedOf(i));
 }
-const playCats = () => [...document.querySelectorAll('#rows section')].map(x => x.id).filter(k => queueOf(k).length);
+const playCats = () => [...(playable().length > 1 ? [ALEA] : []), ...[...document.querySelectorAll('#rows section')].map(x => x.id).filter(k => queueOf(k).length)];
 function fill(k, queue, start) {
   if (watcher) watcher.disconnect();
   pcat = k; current = start; $('feed').textContent = '';
-  const h = document.querySelector('#' + CSS.escape(k) + ' h2'), name = h ? h.firstChild.textContent : '';
+  const name = nameOf(k);
   queue.forEach((i, n) => {
     const s = el('div', 'slide'); s.dataset.u = i.u;
     const info = el('div', 'info2'), nav = el('div', 'catnav'), acts = el('div', 'acts2');
@@ -590,10 +614,9 @@ function updateBar() {
   const bar = $('cchips');
   bar.textContent = '';
   playCats().forEach(k => {
-    const h = document.querySelector('#' + CSS.escape(k) + ' h2');
-    const chip = el('button', 'chip' + (k === pcat ? ' on' : ''), h.firstChild.textContent);
+    const chip = el('button', 'chip' + (k === pcat ? ' on' : ''), nameOf(k));
     if (k === pcat) { chip.setAttribute('aria-current', 'true'); chip.append(el('small', '', (current + 1) + '/' + slides().length)); }
-    chip.onclick = () => { if (k !== pcat) fill(k, queueOf(k), 0); };
+    chip.onclick = () => { if (k !== pcat) enter(k); };
     bar.append(chip);
   });
   const on = bar.querySelector('.on');
@@ -614,7 +637,7 @@ function change(d) {
   const list = playCats();
   if (!list.length) return $('player').close();
   const at = list.indexOf(pcat), k = list[at < 0 ? 0 : (at + d + list.length) % list.length];
-  fill(k, queueOf(k), 0);
+  enter(k);
 }
 // glisser à gauche / droite, comme Tinder : la carte suit le doigt puis s'envole
 let touch = null, flying = false, hintTimer;
