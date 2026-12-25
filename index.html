@@ -124,6 +124,11 @@ dialog .acts{margin-top:16px}
 #cbar .track{height:3px;margin:0 16px;border-radius:3px;background:#ffffff26;overflow:hidden}
 #cprog{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2d55,#ff8a3d);transition:width .25s}
 .pbar{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.apps{margin-top:10px;font-size:13px}
+.apps p{margin-top:8px}
+.apps a{color:#ff6b87}
+.apps summary{margin-top:8px;cursor:pointer;color:var(--mut)}
+dialog{max-height:92vh;max-height:92dvh;overflow-y:auto}
 </style>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0f">
@@ -164,7 +169,16 @@ dialog .acts{margin-top:16px}
   <textarea id="links" rows="6"></textarea>
   <label for="addcat">Catégorie</label>
   <select id="addcat"></select>
-  <p style="margin-top:10px"><button class="tool" id="pick" type="button">📄 Importer une liste (.txt ou .csv)</button><input type="file" id="list" accept=".txt,.csv,text/plain,text/csv" hidden></p>
+  <p style="margin-top:10px"><button class="tool" id="pick" type="button">📄 Importer une liste ou un export</button><input type="file" id="list" accept=".txt,.csv,.json,text/plain,text/csv,application/json" hidden></p>
+  <div class="apps">
+    <button class="tool p" id="paste" type="button">📋 Coller le lien copié</button>
+    <p>Mes enregistrements : <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok</a> · <a href="https://www.youtube.com/playlist?list=WL" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://www.facebook.com/saved" target="_blank" rel="noopener noreferrer">Facebook</a></p>
+    <details><summary>Comment les ajouter ?</summary>
+      <p><b>Une vidéo (Android, application installée)</b> : dans l’autre application, Partager → NOVA-FLIX.</p>
+      <p><b>Une vidéo (tous téléphones)</b> : Copier le lien, puis « Coller le lien copié ».</p>
+      <p><b>Toutes d’un coup</b> : demande une copie de tes données au format JSON (Instagram, Facebook, TikTok) ou Google Takeout (playlists YouTube, en .csv), dézippe, puis importe le fichier des enregistrements ou favoris.</p>
+    </details>
+  </div>
   <div id="msg" role="status"></div>
   <div class="acts"><button class="btn p" id="go">Ajouter et trier</button><button class="btn" id="close1">Fermer</button></div>
 </dialog>
@@ -322,6 +336,7 @@ async function addLinks(found = parse($('links').value)) {
   render();
   $('go').disabled = false; $('links').value = '';
   msg.textContent = report.join('\n') + (dup ? '\n' + dup + ' doublon(s) ignoré(s).' : '');
+  if (!last && !$('dadd').open) toast(msg.textContent);
   if (last) {
     $('dadd').close();
     $('q').value = ''; render();
@@ -496,7 +511,10 @@ $('list').onchange = async () => {
   if (text.includes('\ufffd')) text = new TextDecoder('windows-1252').decode(bytes);
   text = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
   $('list').value = '';
-  addLinks(/\.csv$/i.test(file.name) ? parseCsv(text) : parse(text));
+  const r = readList(file.name, text);
+  if (r.error) { $('msg').textContent = r.error; return; }
+  if (r.found.length > 20 && !confirm('Ajouter ' + r.found.length + ' vidéos ?')) return;
+  addLinks(r.found);
 };
 
 /* ---------- lecteur intégré ---------- */
@@ -506,7 +524,7 @@ function embedOf(it) {
   const host = x.hostname.replace(/^(www\.|m\.)/, '');
   const y = ytId(it.u);
   if (y) return {src: 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&playsinline=1&rel=0'};
-  if (host.endsWith('tiktok.com')) return {tiktok: it.u};
+  if (/tiktokv?\.com$/.test(host)) return {tiktok: it.u};
   const ig = host === 'instagram.com' && x.pathname.match(/^\/(reel|p|tv)\/([\w-]+)/);
   if (ig) return {src: 'https://www.instagram.com/' + ig[1] + '/' + ig[2] + '/embed/'};
   if (host === 'facebook.com' && /\/(reel|videos|watch|share\/[rv])(\/|$)/.test(x.pathname))
@@ -658,7 +676,60 @@ $('player').onclose = () => { watcher.disconnect(); $('feed').textContent = ''; 
 addEventListener('popstate', () => { if ($('player').open) $('player').close(); });
 $('hplay').onclick = e => { const it = items().find(i => i.u === $('hplay').getAttribute('href')); if (it && play(it, it.k)) e.preventDefault(); };
 
-render(); hero(0); solid();
+/* ---------- enregistrements venant des autres applications ---------- */
+// exports officiels : on ne prend QUE les rubriques « enregistrés / favoris »,
+// jamais l'historique, les messages ou les commentaires que ces fichiers contiennent aussi
+const SAVED_KEY = /sav(ed|es)|bookmark|favou?rite[ _]?video|enregistr/i;
+const VIDEO_SITE = /^https?:\/\/([\w-]+\.)*(instagram\.com|tiktok\.com|tiktokv\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch)\//i;
+const tidyUrl = u => u.replace(/^https?:\/\/(www\.)?tiktokv\.com\/share\/video\/(\d+).*/i, 'https://www.tiktok.com/@_/video/$2');
+function fromExport(json) {
+  const out = new Map();
+  (function walk(node, saved, title) {
+    if (typeof node === 'string') {
+      if (saved && VIDEO_SITE.test(node) && !out.has(node)) out.set(node, {u: tidyUrl(node), note: title});
+    } else if (node && typeof node === 'object') {
+      const name = typeof node.title === 'string' ? node.title : title;
+      for (const [k, v] of Object.entries(node)) walk(v, saved || SAVED_KEY.test(k), name);
+    }
+  })(json, false, '');
+  return [...out.values()];
+}
+// Google Takeout : une playlist = un fichier .csv avec seulement l'identifiant de chaque vidéo
+function fromTakeout(text) {
+  const rows = csvRows(text), col = rows[0].findIndex(c => /video.?id|id.*vid/i.test(c));
+  if (col < 0) return null;
+  return rows.slice(1).map(r => (r[col] || '').trim()).filter(id => /^[\w-]{11}$/.test(id)).map(id => ({u: 'https://www.youtube.com/watch?v=' + id, note: ''}));
+}
+function readList(name, text) {
+  if (/\.json$/i.test(name)) {
+    let j; try { j = JSON.parse(text); } catch (e) { return {error: 'Fichier .json illisible.'}; }
+    if (j && j.state && j.state.added) return {error: 'C’est une sauvegarde NOVA-FLIX : utilise « Restaurer une sauvegarde » en bas de la page.'};
+    const found = fromExport(j);
+    return found.length ? {found} : {error: 'Aucune rubrique « enregistrés » ou « favoris » reconnue dans ce fichier.'};
+  }
+  if (/browsing history|historique de navigation/i.test(text)) return {error: 'Ce fichier contient ton historique. Redemande l’export au format JSON.'};
+  if (/\.csv$/i.test(name)) return {found: fromTakeout(text) || parseCsv(text)};
+  return {found: parse(text)};
+}
+$('paste').onclick = async () => {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); }
+  catch (e) { $('msg').textContent = 'Accès au presse-papiers refusé : appuie longuement dans la case et choisis « Coller ».'; return; }
+  const found = parse(text);
+  if (!found.length) { $('msg').textContent = 'Aucun lien dans le presse-papiers. Copie d’abord le lien de la vidéo.'; return; }
+  addLinks(found);
+};
+// « Partager → NOVA-FLIX » depuis une autre application (Android)
+function takeShared() {
+  const q = new URLSearchParams(location.search);
+  const text = ['title', 'text', 'url'].map(k => q.get(k)).filter(Boolean).join(' ');
+  if (!text) return;
+  history.replaceState(null, '', location.pathname);
+  const found = [...new Map(parse(text.replace(/\n/g, ' ')).map(f => [f.u, f])).values()];
+  if (found.length) addLinks(found); else toast('Aucun lien dans ce partage.');
+}
+
+render(); hero(0); solid(); takeShared();
 $('nojs').remove();
 
 </script>
