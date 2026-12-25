@@ -82,7 +82,7 @@ dialog .acts{margin-top:16px}
 .card.new{box-shadow:0 0 0 3px var(--red)}
 #player{width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:#000;overflow:hidden}
 #feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
-.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;padding:calc(112px + env(safe-area-inset-top)) 0 0}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;padding:calc(80px + env(safe-area-inset-top)) 0 0}
 .stage{flex:1;min-height:0;width:min(440px,100%);position:relative}
 .screen{position:absolute;inset:0;display:grid;place-items:center}
 .screen iframe{width:100%;height:100%;border:0;background:#000}
@@ -114,7 +114,9 @@ dialog .acts{margin-top:16px}
 @keyframes godown{50%{transform:translateY(16px)}}
 @keyframes goleft{50%{transform:translateX(-8px)}}
 @keyframes goright{50%{transform:translateX(8px)}}
-#cbar{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top))}
+#grip{position:absolute;left:30%;right:30%;top:env(safe-area-inset-top);height:24px;z-index:2;display:grid;place-items:center;cursor:pointer;touch-action:none}
+#grip i{width:44px;height:5px;border-radius:5px;background:#ffffff73}
+#cbar{position:absolute;left:0;right:0;top:calc(24px + env(safe-area-inset-top))}
 #cchips{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 40% 8px;scroll-behavior:smooth}
 .chip{flex:none;border:1px solid #33333f;border-radius:99px;background:#1c1c24;color:var(--mut);padding:6px 13px;font-size:12px;white-space:nowrap;cursor:pointer}
 .chip.on{background:linear-gradient(90deg,#ff2d55,#ff8a3d);border-color:transparent;color:#fff;font-weight:800;font-size:14px;box-shadow:0 0 16px #ff2d55aa}
@@ -177,13 +179,14 @@ dialog .acts{margin-top:16px}
 </footer>
 <dialog id="player" aria-label="Lecteur">
   <div id="feed"></div>
+  <div id="grip" role="button" tabindex="0" aria-label="Fermer le lecteur"><i></i></div>
   <div id="cbar"><div id="cchips"></div><div class="track"><i id="cprog"></i></div></div>
   <div id="glow" aria-hidden="true"><span></span></div>
   <div id="hint" aria-hidden="true" hidden>
     <div class="h up"><i>▲</i>vidéo</div><div class="h down"><i>▼</i>vidéo</div>
     <div class="h left"><i>◀</i>catégorie</div><div class="h right"><i>▶</i>catégorie</div>
   </div>
-  <div class="pbar"><button class="tool" id="pclose">✕ Fermer</button><button class="tool" id="up" aria-label="Vidéo précédente">▲</button><button class="tool" id="down" aria-label="Vidéo suivante">▼</button></div>
+  
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -645,10 +648,12 @@ $('dedit').addEventListener('close', () => {
   else if (queue.length) fill(pcat, queue, Math.min(current, queue.length - 1));
   else change(1);
 });
-const step = d => slides()[Math.max(0, Math.min(slides().length - 1, current + d))].scrollIntoView({behavior: 'smooth'});
-$('up').onclick = () => step(-1);
-$('down').onclick = () => step(1);
-$('pclose').onclick = () => $('player').close();
+// poignée en haut : toucher ou tirer vers le bas pour fermer
+$('grip').onclick = () => $('player').close();
+$('grip').onkeydown = e => { if (e.key === 'Enter') $('player').close(); };
+let pull = null;
+$('grip').addEventListener('touchstart', e => pull = e.touches[0].clientY, {passive: true});
+$('grip').addEventListener('touchend', e => { if (pull !== null && e.changedTouches[0].clientY - pull > 40) $('player').close(); pull = null; });
 $('player').onclose = () => { watcher.disconnect(); $('feed').textContent = ''; if (history.state && history.state.player) history.back(); };
 addEventListener('popstate', () => { if ($('player').open) $('player').close(); });
 $('hplay').onclick = e => { const it = items().find(i => i.u === $('hplay').getAttribute('href')); if (it && play(it, it.k)) e.preventDefault(); };
