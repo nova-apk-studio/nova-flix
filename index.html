@@ -129,6 +129,14 @@ dialog .acts{margin-top:16px}
 .apps a{color:#ff6b87}
 .apps summary{margin-top:8px;cursor:pointer;color:var(--mut)}
 dialog{max-height:92vh;max-height:92dvh;overflow-y:auto}
+#gone{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;width:min(520px,92vw);background:#17171f;border:1px solid #33333f;border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px #000c;font-weight:700}
+#gone[hidden]{display:none}
+#gone .acts{margin-top:10px}
+#gone .btn{margin-bottom:0}
+.gonerow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #33333f}
+dialog .gonerow label{display:flex;gap:10px;align-items:center;margin:0;color:var(--txt);min-width:0}
+dialog .gonerow input{width:auto;flex:none}
+.gonerow a{color:#ff6b87;white-space:nowrap;font-size:13px}
 </style>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0f">
@@ -189,7 +197,7 @@ dialog{max-height:92vh;max-height:92dvh;overflow-y:auto}
   <div class="acts"><button class="btn p" id="save">Enregistrer</button><button class="btn" id="del">Supprimer</button><button class="btn" id="close2">Annuler</button></div>
 </dialog>
 <footer><div id="foot"></div>
-  <p style="margin-top:14px"><button class="tool" id="exp">⬇ Sauvegarder mes changements</button> <button class="tool" id="imp">⬆ Restaurer une sauvegarde</button><input type="file" id="file" accept=".json" hidden></p>
+  <p style="margin-top:14px"><button class="tool" id="exp">⬇ Sauvegarder mes changements</button> <button class="tool" id="checknow">🔎 Vérifier les vidéos</button> <button class="tool" id="imp">⬆ Restaurer une sauvegarde</button><input type="file" id="file" accept=".json" hidden></p>
 </footer>
 <dialog id="player" aria-label="Lecteur">
   <div id="feed"></div>
@@ -203,6 +211,13 @@ dialog{max-height:92vh;max-height:92dvh;overflow-y:auto}
   
 </dialog>
 <div id="toast" role="status" hidden></div>
+<div id="gone" role="alert" hidden><div>🔔 <span id="gonetext"></span></div><div class="acts"><button class="btn p" id="goneshow">Voir et confirmer</button><button class="btn" id="gonelater">Plus tard</button></div></div>
+<dialog id="dgone">
+  <h3>Vidéos indisponibles</h3>
+  <p>Coche celles à supprimer. Une carte décochée est conservée et ne sera plus signalée.</p>
+  <div id="gonelist"></div>
+  <div class="acts"><button class="btn p" id="gonedel">Confirmer</button><button class="btn" id="gonecancel">Annuler</button></div>
+</dialog>
 <script>
 const DATA = [{"k":"skin","n":"Skin care \u0026 K-beauty","e":"✨","items":[]},{"k":"hair","n":"Beauté cheveux","e":"💇","items":[]},{"k":"makeup","n":"Make up \u0026 parfums","e":"💄","items":[]},{"k":"hygiene","n":"Hygiène \u0026 corps","e":"🧼","items":[]},{"k":"sucre","n":"Recettes sucrées \u0026 goûters","e":"🍰","items":[]},{"k":"sale","n":"Recettes salées \u0026 cuisine","e":"🍜","items":[]},{"k":"sport","n":"Sport \u0026 mobilité","e":"💪","items":[]},{"k":"sante","n":"Santé \u0026 bien-être","e":"🌿","items":[]},{"k":"maison","n":"Maison, plantes \u0026 déco","e":"🪴","items":[]},{"k":"voyage","n":"Voyages \u0026 sorties","e":"✈","items":[]},{"k":"tech","n":"Tech, IA \u0026 vie privée","e":"🔐","items":[]},{"k":"crea","n":"DIY \u0026 créativité","e":"🎨","items":[]},{"k":"culture","n":"Culture, actu \u0026 lecture","e":"🌍","items":[]},{"k":"fun","n":"Musique \u0026 fun","e":"🎧","items":[]},{"k":"entretien","n":"Job interview tips","e":"💼","items":[]},{"k":"savoir","n":"Did you know ?","e":"💡","items":[]},{"k":"invest","n":"Investissement \u0026 side hustle","e":"💰","items":[]},{"k":"rangement","n":"Rangement \u0026 réorganisation","e":"🧺","items":[]},{"k":"bijoux","n":"Bijoux","e":"💍","items":[]},{"k":"adresses","n":"Bonnes adresses","e":"📍","items":[]},{"k":"series","n":"Séries \u0026 films","e":"🎬","items":[]},{"k":"utile","n":"Démarches \u0026 liens utiles","e":"🗂","items":[]},{"k":"autres","n":"À trier","e":"🎁","items":[]}];
 const $ = id => document.getElementById(id);
@@ -755,6 +770,69 @@ function takeShared() {
   if (found.length) addLinks(found); else toast('Aucun lien dans ce partage.');
 }
 
+/* ---------- videos disparues : reperage automatique, suppression confirmee ---------- */
+// seul YouTube dit a une page web si une video existe encore (401 = lecture integree refusee : on la garde)
+const DAY = 864e5;
+let gone = [], checking = false;
+async function isGone(u) {
+  const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + ytId(u)), {cache: 'no-store', signal: AbortSignal.timeout(8000)});
+  if (r.ok || r.status === 401) return false;
+  if ([400, 403, 404].includes(r.status)) return true;
+  throw new Error(r.status); // panne passagere : on ne conclut rien
+}
+async function checkVideos(byUser) {
+  if (checking || !web || !navigator.onLine) { if (byUser) toast('Vérification impossible pour le moment.'); return; }
+  if (!byUser && Date.now() - load('novaflix-checked', 0) < DAY) return;
+  const kept = new Set(byUser ? [] : load('novaflix-keep', []));
+  const todo = items().filter(i => ytId(i.u) && !kept.has(i.u));
+  if (!todo.length) { if (byUser) toast('Aucune vidéo YouTube à vérifier.'); return; }
+  checking = true;
+  if (byUser) toast('Vérification de ' + todo.length + ' vidéos…');
+  const found = [];
+  let next = 0, failed = 0;
+  await Promise.all(Array.from({length: 6}, async () => {
+    while (next < todo.length) {
+      const it = todo[next++];
+      try { if (await isGone(it.u)) found.push(it); } catch (e) { failed++; }
+    }
+  }));
+  checking = false;
+  if (!failed) try { localStorage.setItem('novaflix-checked', JSON.stringify(Date.now())); } catch (e) {}
+  gone = found;
+  $('gone').hidden = !found.length;
+  $('gonetext').textContent = found.length + (found.length > 1 ? ' vidéos ne sont plus disponibles.' : ' vidéo n’est plus disponible.');
+  if (byUser) {
+    $('toast').hidden = true;
+    if (!found.length) toast(failed ? 'Vérification incomplète : ' + failed + ' vidéo(s) sans réponse.' : '✓ Toutes les vidéos YouTube sont disponibles.');
+  }
+}
+$('checknow').onclick = () => checkVideos(true);
+$('gonelater').onclick = () => $('gone').hidden = true;
+$('goneshow').onclick = () => {
+  const list = $('gonelist');
+  list.textContent = '';
+  gone.forEach(it => {
+    const row = el('div', 'gonerow'), label = el('label'), box = el('input'), link = el('a', '', 'Vérifier ↗');
+    box.type = 'checkbox'; box.checked = true; box.value = it.u;
+    label.append(box, el('span', '', it.t));
+    link.href = it.u; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    row.append(label, link); list.append(row);
+  });
+  $('dgone').showModal();
+};
+$('gonecancel').onclick = () => $('dgone').close();
+$('gonedel').onclick = () => {
+  const boxes = [...$('gonelist').querySelectorAll('input')];
+  const del = boxes.filter(b => b.checked).map(b => b.value), keep = boxes.filter(b => !b.checked).map(b => b.value);
+  del.forEach(u => { state.edits[u] = {...state.edits[u], del: true}; favs.delete(u); });
+  if (keep.length) try { localStorage.setItem('novaflix-keep', JSON.stringify([...new Set([...load('novaflix-keep', []), ...keep])])); } catch (e) {}
+  if (del.length) { persist(); store('novaflix', [...favs]); render(); hero(h); }
+  $('dgone').close(); $('gone').hidden = true; gone = [];
+  toast(del.length ? '✓ ' + del.length + ' carte(s) supprimée(s).' : 'Aucune carte supprimée.');
+};
+// au lancement, apres la premiere synchronisation, puis au retour dans l'application (une fois par jour)
+setTimeout(() => checkVideos(false), 6000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVideos(false); });
 render(); hero(0); solid(); takeShared();
 $('nojs').remove();
 
