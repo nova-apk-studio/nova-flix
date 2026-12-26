@@ -129,72 +129,9 @@ dialog .acts{margin-top:16px}
 .apps a{color:#ff6b87}
 .apps summary{margin-top:8px;cursor:pointer;color:var(--mut)}
 dialog{max-height:92vh;max-height:92dvh;overflow-y:auto}
-/* Version 3 : mosaique de categories */
-:root{--bg:#121019;--card:#1c1927;--txt:#fbf8ff;--mut:#aaa3bd;--red:#ff4d6d}
-html{scroll-padding-top:84px}
-header,header.solid{background:#121019f2;backdrop-filter:blur(14px);box-shadow:none;padding:calc(14px + env(safe-area-inset-top)) 4vw 12px}
-.logo{font-size:23px;letter-spacing:0;white-space:nowrap;background:none;color:var(--txt);-webkit-text-fill-color:var(--txt)}
-.logo::before{content:"N";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:9px;border-radius:11px;background:linear-gradient(135deg,#ff4d6d,#ffa14a);-webkit-text-fill-color:#fff;vertical-align:-8px}
-#q{background:var(--card);border:0;border-radius:14px;padding:10px 16px;width:min(380px,40vw)}
-.tool.p{background:var(--txt);border:0;color:#121019;border-radius:14px;padding:10px 18px}
-#nav{display:none}
-.hero{min-height:0;margin:88px 4vw 0;padding:28px;border-radius:28px;align-items:center}
-.hero .bg{inset:-60px;filter:blur(40px) brightness(.6) saturate(1.6)}
-.hero::after{background:linear-gradient(90deg,#121019d9,#12101955)}
-.hero .in{flex-direction:row-reverse;gap:28px;align-items:center}
-.hero .poster{display:block;width:150px;border-radius:20px;box-shadow:0 18px 40px #000a}
-.hero .tag{color:#ffb37a;letter-spacing:2px}
-.hero h1{font-size:clamp(22px,3vw,38px);font-weight:800;margin:8px 0}
-.hero p{margin-bottom:16px}
-.btn{border-radius:14px;padding:11px 18px;background:#ffffff1c}
-.btn.p{background:var(--red);color:#fff}
-#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-auto-rows:128px;gap:14px;padding:22px 4vw 4px}
-.tile{position:relative;overflow:hidden;border:0;border-radius:24px;padding:18px;text-align:left;cursor:pointer;color:#17121f;font-weight:800;font-size:17px;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s}
-.tile:hover{transform:translateY(-4px)}
-.tile:first-child{grid-row:span 2;grid-column:span 2;font-size:28px}
-.tile b{max-width:72%}
-.tile small{font-size:12px;font-weight:700;opacity:.7}
-.tile i{position:absolute;right:-6px;bottom:-12px;font-style:normal;font-size:76px;transform:rotate(-10deg)}
-.tile:first-child i{font-size:180px;bottom:-30px}
-section{padding:22px 0 0}
-h2{font-size:19px;font-weight:800}
-.row{gap:16px;scrollbar-width:none}
-.card{flex-basis:200px;aspect-ratio:auto;background:var(--card);border-radius:22px;padding:8px;height:322px}
-.card>a{position:absolute;inset:8px;display:flex;flex-direction:column}
-.card img,.card .ph{position:static;width:100%;height:232px;flex:none;border-radius:16px;object-fit:cover;padding:0}
-.card .cap{position:static;padding:10px 6px 0;background:none}
-.card b{font-size:14px;-webkit-line-clamp:2}
-.card:hover,.card:focus-within{transform:translateY(-5px);box-shadow:0 16px 34px #0009}
-.fav,.mv{top:16px;width:34px;height:34px;background:#121019b3;border-radius:12px}
-.fav{right:16px}.mv{left:16px}
-.fav.on{background:var(--red)}
-.arr{top:40%;bottom:auto;width:44px;min-width:0;height:44px;border-radius:14px!important;background:var(--txt);color:#121019;line-height:1;font-size:26px}
-.arr.l{left:10px}.arr.r{right:10px}
-footer{margin-top:28px}
-@media(hover:none){.arr{display:none}}
-@media(max-width:700px){.logo{font-size:0}.logo::before{font-size:19px;margin:0}#q{width:auto;flex:1;min-width:0}.right{flex:1;justify-content:flex-end}.hero{margin:78px 14px 0;padding:18px;border-radius:22px}.hero .poster{width:92px;border-radius:14px}.hero .in{gap:14px}.hero h1{font-size:20px}.btn{padding:9px 13px;font-size:13px;margin-right:4px}#hprev,#hnext{display:none}#tiles{grid-template-columns:1fr 1fr;grid-auto-rows:104px;gap:10px;padding:16px 14px 0}.tile{font-size:14px;border-radius:18px;padding:13px}.tile:first-child{grid-row:span 1;font-size:19px}.tile i,.tile:first-child i{font-size:58px;bottom:-10px}.card{flex-basis:164px;height:278px}.card img,.card .ph{height:190px}}
-
-.logo{display:inline-flex;align-items:center}
-@media(max-width:700px){.logo{font-size:0}#q{width:0;padding:9px 13px}.tool.p{padding:9px 13px}}
-
-.tile i{font-size:40px;right:14px;bottom:12px;transform:none;line-height:1}
-.tile:first-child i{font-size:72px;right:20px;bottom:18px}
-@media(max-width:700px){.tile i,.tile:first-child i{font-size:30px;right:10px;bottom:10px}}
-.hero{margin-top:calc(88px + env(safe-area-inset-top))}
-.hero:has(.in[hidden]){visibility:hidden;height:0;padding:0}
-@media(max-width:700px){.hero{margin-top:calc(78px + env(safe-area-inset-top))}}
-#gone{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;width:min(520px,92vw);background:var(--txt);color:#121019;border-radius:18px;padding:14px 16px;box-shadow:0 14px 44px #000c;font-weight:700}
-#gone[hidden]{display:none}
-#gone .acts{display:flex;gap:8px;margin-top:10px}
-#gone .btn{margin:0;background:#12101914;color:#121019}
-#gone .btn.p{background:var(--red);color:#fff}
-.gonerow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff14}
-dialog .gonerow label{display:flex;gap:10px;align-items:center;margin:0;color:var(--txt);min-width:0}
-dialog .gonerow input{width:auto;flex:none}
-.gonerow a{color:#ff8aa0;white-space:nowrap;font-size:13px}
 </style>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#121019">
+<meta name="theme-color" content="#0b0b0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NOVA-FLIX">
@@ -206,7 +143,7 @@ dialog .gonerow input{width:auto;flex:none}
 <body>
 <div id="nojs">⚠ Ici les boutons ne fonctionnent pas : ce fichier est affiché par un aperçu (e-mail, Fichiers, Drive…). Ouvre-le dans un navigateur.</div>
 <header>
-  <div class="bar"><a class="logo" href="#top">NOVA-FLIX</a><div class="right"><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher"><button class="tool p" id="add">+ Ajouter</button></div></div>
+  <div class="bar"><a class="logo" href="#top">NOVA-FLIX</a><div class="right"><input id="q" type="search" placeholder="Rechercher (ex. cheesecake)" aria-label="Rechercher"><button class="tool p" id="add">+ Ajouter</button></div></div>
   <nav id="nav"></nav>
 </header>
 <div class="hero" id="top">
@@ -252,8 +189,7 @@ dialog .gonerow input{width:auto;flex:none}
   <div class="acts"><button class="btn p" id="save">Enregistrer</button><button class="btn" id="del">Supprimer</button><button class="btn" id="close2">Annuler</button></div>
 </dialog>
 <footer><div id="foot"></div>
-  <p id="syncbar" hidden style="margin-top:14px"><button class="tool p" id="syncnow">🔄 Synchroniser</button> <span id="syncstate" role="status"></span></p>
-  <p style="margin-top:14px"><button class="tool" id="exp">⬇ Sauvegarder mes changements</button> <button class="tool" id="checknow">🔎 Vérifier les vidéos</button> <button class="tool" id="imp">⬆ Restaurer une sauvegarde</button><input type="file" id="file" accept=".json" hidden></p>
+  <p style="margin-top:14px"><button class="tool" id="exp">⬇ Sauvegarder mes changements</button> <button class="tool" id="imp">⬆ Restaurer une sauvegarde</button><input type="file" id="file" accept=".json" hidden></p>
 </footer>
 <dialog id="player" aria-label="Lecteur">
   <div id="feed"></div>
@@ -267,21 +203,13 @@ dialog .gonerow input{width:auto;flex:none}
   
 </dialog>
 <div id="toast" role="status" hidden></div>
-<div id="gone" role="alert" hidden><div>🔔 <span id="gonetext"></span></div><div class="acts"><button class="btn p" id="goneshow">Voir et confirmer</button><button class="btn" id="gonelater">Plus tard</button></div></div>
-<dialog id="dgone">
-  <h3>Vidéos indisponibles</h3>
-  <p>Coche celles à supprimer. Une carte décochée est conservée et ne sera plus signalée.</p>
-  <div id="gonelist"></div>
-  <div class="acts"><button class="btn p" id="gonedel">Confirmer</button><button class="btn" id="gonecancel">Annuler</button></div>
-</dialog>
 <script>
 const DATA = [{"k":"skin","n":"Skin care \u0026 K-beauty","e":"✨","items":[]},{"k":"hair","n":"Beauté cheveux","e":"💇","items":[]},{"k":"makeup","n":"Make up \u0026 parfums","e":"💄","items":[]},{"k":"hygiene","n":"Hygiène \u0026 corps","e":"🧼","items":[]},{"k":"sucre","n":"Recettes sucrées \u0026 goûters","e":"🍰","items":[]},{"k":"sale","n":"Recettes salées \u0026 cuisine","e":"🍜","items":[]},{"k":"sport","n":"Sport \u0026 mobilité","e":"💪","items":[]},{"k":"sante","n":"Santé \u0026 bien-être","e":"🌿","items":[]},{"k":"maison","n":"Maison, plantes \u0026 déco","e":"🪴","items":[]},{"k":"voyage","n":"Voyages \u0026 sorties","e":"✈","items":[]},{"k":"tech","n":"Tech, IA \u0026 vie privée","e":"🔐","items":[]},{"k":"crea","n":"DIY \u0026 créativité","e":"🎨","items":[]},{"k":"culture","n":"Culture, actu \u0026 lecture","e":"🌍","items":[]},{"k":"fun","n":"Musique \u0026 fun","e":"🎧","items":[]},{"k":"entretien","n":"Job interview tips","e":"💼","items":[]},{"k":"savoir","n":"Did you know ?","e":"💡","items":[]},{"k":"invest","n":"Investissement \u0026 side hustle","e":"💰","items":[]},{"k":"rangement","n":"Rangement \u0026 réorganisation","e":"🧺","items":[]},{"k":"bijoux","n":"Bijoux","e":"💍","items":[]},{"k":"adresses","n":"Bonnes adresses","e":"📍","items":[]},{"k":"series","n":"Séries \u0026 films","e":"🎬","items":[]},{"k":"utile","n":"Démarches \u0026 liens utiles","e":"🗂","items":[]},{"k":"autres","n":"À trier","e":"🎁","items":[]}];
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-let onStored = null;
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); if (onStored && (k === 'novaflix' || k === 'novaflix-data')) onStored(); } catch (e) { alert('Impossible d’enregistrer dans ce navigateur.'); } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert('Impossible d’enregistrer dans ce navigateur.'); } };
 let favs = new Set(load('novaflix', []));
 // mes changements : liens ajoutés, cartes modifiées, catégories créées
 let state = Object.assign({added: [], edits: {}, cats: []}, load('novaflix-data', {}));
@@ -480,7 +408,7 @@ function render() {
   [mine, ...todo, ...list.filter(c => c.k !== 'autres')].forEach(c => {
     const found = all.filter(i => (c === mine ? favs.has(i.u) : i.k === c.k) && (!q || norm(i.t + ' ' + i.a + ' ' + (i.x || '') + ' ' + c.n).includes(q)));
     if (!found.length && (q || c === mine)) return;
-    if (!found.length && !state.cats.some(x => x.k === c.k) ) return;
+    if (!found.length && !state.cats.some(x => x.k === c.k) && c.k !== 'autres') return;
     const link = el('a', '', c.e + ' ' + c.n); link.href = '#' + c.k; $('nav').append(link);
     const sec = el('section'); sec.id = c.k;
     if (c !== mine) { droppable(sec, c.k); droppable(link, c.k); }
@@ -503,7 +431,6 @@ function render() {
     $('nav').prepend(dice);
   }
   $('none').hidden = !!$('rows').children.length;
-  $('none').textContent = q ? 'Aucun résultat.' : 'Aucune carte pour l’instant : touche « + Ajouter ».';
   $('foot').textContent = all.length + ' cartes · ✎ ou glisser-déposer pour trier · ♥ pour « Ma liste » · changements enregistrés dans ce navigateur';
   const urls = new Set(all.map(i => i.u));
   picks = picks.filter(i => urls.has(i.u));
@@ -828,177 +755,6 @@ function takeShared() {
   if (found.length) addLinks(found); else toast('Aucun lien dans ce partage.');
 }
 
-/* ---------- synchronisation avec le serveur privé (NAS) ---------- */
-// actif uniquement si le serveur qui sert la page répond à « sync » ; ailleurs, rien ne change
-const SKEY = 'novaflix-sync';
-// chaque carte, modification, catégorie et favori porte la date de son dernier changement
-function flatten() {
-  const m = {};
-  state.added.forEach(x => m['a:' + x.u] = x);
-  Object.entries(state.edits).forEach(([u, v]) => m['e:' + u] = v);
-  state.cats.forEach(c => m['c:' + c.k] = c);
-  favs.forEach(u => m['f:' + u] = true);
-  return m;
-}
-const snapshotOf = m => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, JSON.stringify(v)]));
-let stamps = load(SKEY, {}), before = snapshotOf(flatten()), syncOn = false, syncing = false, timer;
-function stamp() {
-  const now = snapshotOf(flatten());
-  for (const k of new Set([...Object.keys(before), ...Object.keys(now)])) if (before[k] !== now[k]) stamps[k] = Date.now();
-  before = now;
-  try { localStorage.setItem(SKEY, JSON.stringify(stamps)); } catch (e) {}
-}
-function localRecords() {
-  const m = flatten(), out = {};
-  for (const k of new Set([...Object.keys(m), ...Object.keys(stamps)])) out[k] = [stamps[k] || 0, k in m ? m[k] : null];
-  return out;
-}
-// le changement le plus récent gagne ; à date égale, on garde ce qui existe
-function merge(mine, theirs) {
-  const out = {...theirs};
-  for (const [k, r] of Object.entries(mine)) if (!out[k] || r[0] > out[k][0] || (r[0] === out[k][0] && r[1] !== null)) out[k] = r;
-  return out;
-}
-const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, r]) => b[k] && b[k][0] === r[0] && JSON.stringify(b[k][1]) === JSON.stringify(r[1]));
-function applyRecords(rec) {
-  const next = {added: [], edits: {}, cats: []}, nextFavs = new Set();
-  for (const [k, [t, v]] of Object.entries(rec)) {
-    if (t) stamps[k] = t;
-    if (v === null) continue;
-    const id = k.slice(2);
-    if (k[0] === 'a' && /^(https?|note):/.test(v.u)) next.added.push(v);
-    else if (k[0] === 'e') next.edits[id] = v;
-    else if (k[0] === 'c') next.cats.push(v);
-    else if (k[0] === 'f') nextFavs.add(id);
-  }
-  state = next; favs = nextFavs;
-  try {
-    localStorage.setItem('novaflix-data', JSON.stringify(state));
-    localStorage.setItem('novaflix', JSON.stringify([...favs]));
-    localStorage.setItem(SKEY, JSON.stringify(stamps));
-  } catch (e) { alert('Impossible d’enregistrer dans ce navigateur.'); }
-  before = snapshotOf(flatten());
-}
-const status = text => { $('syncstate').textContent = text; };
-async function sync() {
-  if (!syncOn || syncing) return;
-  // on ne redessine pas la page pendant qu'une fenêtre est ouverte
-  if (document.querySelector('dialog[open]')) return later(4000);
-  syncing = true;
-  try {
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const r = await fetch('sync', {cache: 'no-store'});
-      if (!r.ok) throw new Error(r.status);
-      const version = r.headers.get('ETag'), remote = (await r.json()).records || {};
-      const all = merge(localRecords(), remote);
-      if (!same(all, localRecords())) { applyRecords(all); render(); hero(h); }
-      if (same(all, remote)) break;
-      const put = await fetch('sync', {method: 'PUT', headers: {'Content-Type': 'application/json', 'If-Match': version}, body: JSON.stringify({records: all})});
-      if (put.ok) break;
-      if (put.status !== 412) throw new Error(put.status);
-    }
-    status('✓ Synchronisé à ' + new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}));
-  } catch (e) { status('⚠ Serveur injoignable : tes changements seront envoyés plus tard.'); }
-  syncing = false;
-}
-function later(ms) { clearTimeout(timer); timer = setTimeout(sync, ms); }
-onStored = () => { stamp(); later(1500); };
-(async () => {
-  if (!location.protocol.startsWith('http')) return;
-  try {
-    const r = await fetch('sync', {cache: 'no-store'});
-    if (!r.ok || !r.headers.get('X-Nova-Sync')) return;
-  } catch (e) { if (!load('novaflix-sync-on', false)) return; }
-  syncOn = true;
-  store('novaflix-sync-on', true);
-  $('syncbar').hidden = false;
-  $('syncnow').onclick = sync;
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
-  addEventListener('online', sync);
-  setInterval(() => { if (!document.hidden) sync(); }, 30000);
-  sync();
-})();
-
-/* mosaique : une grande tuile par categorie, qui mene a sa rangee */
-const tiles = el('div'); tiles.id = 'tiles'; $('rows').before(tiles);
-const TONES = ['#ff8fab', '#ffc15e', '#7ee8c4', '#9db4ff', '#d8a6ff', '#ff9f7a', '#8fe3ff', '#d9f27a'];
-const drawRows = render;
-render = () => {
-  drawRows();
-  tiles.textContent = '';
-  [...document.querySelectorAll('#rows section')].forEach((s, n) => {
-    const c = cats().find(x => x.k === s.id) || {e: '♥', n: 'Ma liste'};
-    const count = s.querySelectorAll('.card').length;
-    const t = el('button', 'tile'); t.style.background = TONES[n % TONES.length];
-    t.append(el('b', '', c.n), el('small', '', count + (count > 1 ? ' vidéos' : ' vidéo')), el('i', '', c.e));
-    t.onclick = () => s.scrollIntoView({behavior: 'smooth'});
-    if (s.id !== 'maliste') droppable(t, s.id);
-    tiles.append(t);
-  });
-};
-/* ---------- videos disparues : reperage automatique, suppression confirmee ---------- */
-// seul YouTube dit a une page web si une video existe encore (401 = lecture integree refusee : on la garde)
-const DAY = 864e5;
-let gone = [], checking = false;
-async function isGone(u) {
-  const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + ytId(u)), {cache: 'no-store', signal: AbortSignal.timeout(8000)});
-  if (r.ok || r.status === 401) return false;
-  if ([400, 403, 404].includes(r.status)) return true;
-  throw new Error(r.status); // panne passagere : on ne conclut rien
-}
-async function checkVideos(byUser) {
-  if (checking || !web || !navigator.onLine) { if (byUser) toast('Vérification impossible pour le moment.'); return; }
-  if (!byUser && Date.now() - load('novaflix-checked', 0) < DAY) return;
-  const kept = new Set(byUser ? [] : load('novaflix-keep', []));
-  const todo = items().filter(i => ytId(i.u) && !kept.has(i.u));
-  if (!todo.length) { if (byUser) toast('Aucune vidéo YouTube à vérifier.'); return; }
-  checking = true;
-  if (byUser) toast('Vérification de ' + todo.length + ' vidéos…');
-  const found = [];
-  let next = 0, failed = 0;
-  await Promise.all(Array.from({length: 6}, async () => {
-    while (next < todo.length) {
-      const it = todo[next++];
-      try { if (await isGone(it.u)) found.push(it); } catch (e) { failed++; }
-    }
-  }));
-  checking = false;
-  if (!failed) try { localStorage.setItem('novaflix-checked', JSON.stringify(Date.now())); } catch (e) {}
-  gone = found;
-  $('gone').hidden = !found.length;
-  $('gonetext').textContent = found.length + (found.length > 1 ? ' vidéos ne sont plus disponibles.' : ' vidéo n’est plus disponible.');
-  if (byUser) {
-    $('toast').hidden = true;
-    if (!found.length) toast(failed ? 'Vérification incomplète : ' + failed + ' vidéo(s) sans réponse.' : '✓ Toutes les vidéos YouTube sont disponibles.');
-  }
-}
-$('checknow').onclick = () => checkVideos(true);
-$('gonelater').onclick = () => $('gone').hidden = true;
-$('goneshow').onclick = () => {
-  const list = $('gonelist');
-  list.textContent = '';
-  gone.forEach(it => {
-    const row = el('div', 'gonerow'), label = el('label'), box = el('input'), link = el('a', '', 'Vérifier ↗');
-    box.type = 'checkbox'; box.checked = true; box.value = it.u;
-    label.append(box, el('span', '', it.t));
-    link.href = it.u; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    row.append(label, link); list.append(row);
-  });
-  $('dgone').showModal();
-};
-$('gonecancel').onclick = () => $('dgone').close();
-$('gonedel').onclick = () => {
-  const boxes = [...$('gonelist').querySelectorAll('input')];
-  const del = boxes.filter(b => b.checked).map(b => b.value), keep = boxes.filter(b => !b.checked).map(b => b.value);
-  del.forEach(u => { state.edits[u] = {...state.edits[u], del: true}; favs.delete(u); });
-  if (keep.length) try { localStorage.setItem('novaflix-keep', JSON.stringify([...new Set([...load('novaflix-keep', []), ...keep])])); } catch (e) {}
-  if (del.length) { persist(); store('novaflix', [...favs]); render(); hero(h); }
-  $('dgone').close(); $('gone').hidden = true; gone = [];
-  toast(del.length ? '✓ ' + del.length + ' carte(s) supprimée(s).' : 'Aucune carte supprimée.');
-};
-// au lancement, apres la premiere synchronisation, puis au retour dans l'application (une fois par jour)
-setTimeout(() => checkVideos(false), 6000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVideos(false); });
 render(); hero(0); solid(); takeShared();
 $('nojs').remove();
 
